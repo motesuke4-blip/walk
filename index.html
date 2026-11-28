@@ -40,6 +40,11 @@ button{cursor:pointer}
 .cattab{flex:0 0 auto;min-height:30px;padding:0 12px;border-radius:14px;border:0;
      background:var(--tint);font-weight:700;font-size:12.5px;color:var(--sub)}
 .cattab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 2px;scrollbar-width:none;max-width:560px;margin:0 auto}
+.subtabs:empty{display:none}
+.subtab{flex:0 0 auto;min-height:28px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700}
+.subtab small{margin-left:5px;font-weight:400;opacity:.6}
+.subtab[aria-selected="true"]{border-color:var(--ink)}
 .tabs{display:flex;gap:4px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none;max-width:560px;margin:0 auto}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;min-height:40px;padding:0 10px;border-radius:20px;border:1.5px solid var(--line);
@@ -180,6 +185,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 <body>
 <div class="top">
   <div class="cattabs" id="cattabs" role="tablist"></div>
+  <div class="subtabs" id="subtabs" role="tablist"></div>
   <div class="tabs" id="tabs" role="tablist"></div>
   <div class="prog">
     <div class="prog-row"><span id="progL"></span><span id="progR"></span></div>
@@ -203,7 +209,7 @@ const LINES = [{"id":"mita","name":"都営三田線","short":"三田線","color"
 const ARR = {"sagami":{"茅ケ崎":"07:05","橋本":"06:57"},"blue":{"湘南台":"07:07","あざみ野":"06:52"},"green":{"中山":"07:04","日吉":"06:37"},"yurikamome":{"新橋":"06:00","豊洲":"06:10"},"monorail":{"モノレール浜松町":"06:12","羽田空港第2ターミナル":"06:07"},"itsukaichi":{"拝島":"06:47","武蔵五日市":"07:15"},"ome":{"立川":"06:31","奥多摩":"07:46"},"nambu":{"川崎":"06:28","立川":"06:31"},"kawagoe":{"大宮":"06:05","高麗川":"07:00"},"karasuyama":{"宝積寺":"07:50","烏山":"09:00"},"kashima":{"香取":"08:09","鹿島神宮":"08:32"},"togane":{"大網":"07:14","成東":"08:03"},"shinetsu-takasaki":{"高崎":"07:30","横川":"08:05"},"shinetsu-shinonoi":{"篠ノ井":"10:51","長野":"10:35"},"tokyu-meguro":{"目黒":"06:21","日吉":"06:37"},"tokyu-tamagawa":{"多摩川":"06:31","蒲田":"06:28"},"tokyu-toyoko":{"渋谷":"06:19","横浜":"06:36"},"tokyu-shinyokohama":{"日吉":"06:37","新横浜":"06:44"},"tokyu-ikegami":{"五反田":"06:12","蒲田":"06:28"},"tokyu-oimachi":{"大井町":"06:21","溝の口":"06:39"},"tokyu-setagaya":{"三軒茶屋":"06:24","下高井戸":"06:29"},"tokyu-kodomonokuni":{"長津田":"07:00","こどもの国":"07:17"},"keikyu-airport":{"京急蒲田":"06:22","羽田空港第1・第2ターミナル":"06:06"},"keikyu-daishi":{"京急川崎":"06:36","小島新田":"06:52"},"keikyu-zushi":{"金沢八景":"07:05","逗子・葉山":"07:12"},"keikyu-kurihama":{"堀ノ内":"07:18","三崎口":"07:42"},"enoden":{"藤沢":"06:57","鎌倉":"06:58"},"kanazawa-seaside":{"新杉田":"07:03","金沢八景":"07:05"},"shonan-mono":{"大船":"06:52","湘南江の島":"07:14"},"odakyu-tama":{"新百合ヶ丘":"06:48","唐木田":"07:19"},"odakyu-enoshima":{"相模大野":"06:58","片瀬江ノ島":"07:18"},"hakone-tozan":{"小田原":"07:35","強羅":"09:02"},"izuhakone-daiyuzan":{"小田原":"07:35","大雄山":"08:09"},"izuhakone-sunzu":{"三島":"08:35","修善寺":"09:22"},"keio-main":{"新宿":"06:13","京王八王子":"06:52"},"keio-inokashira":{"渋谷":"06:19","吉祥寺":"06:30"},"keio-sagamihara":{"調布":"06:45","橋本":"06:57"},"keio-keibajo":{"東府中":"06:48","府中競馬正門前":"07:05"},"keio-doubutsuen":{"高幡不動":"06:40","多摩動物公園":"06:47"},"keio-takao":{"北野":"06:49","高尾山口":"07:04"},"sotetsu-honsen":{"横浜":"06:36","海老名":"07:07"},"sotetsu-izumino":{"二俣川":"07:02","湘南台":"07:07"},"fujikyu":{"大月":"07:41","河口湖":"08:37"},"seibu-yurakucho":{"練馬":"06:26","小竹向原":"06:24"},"seibu-toshima":{"練馬":"06:26","豊島園":"06:36"},"seibu-sayama":{"西所沢":"06:23","西武球場前":"06:40"},"seibu-chichibu":{"吾野":"07:35","西武秩父":"07:43"},"seibu-tamagawa":{"武蔵境":"06:28","是政":"06:54"},"seibu-yamaguchi":{"多摩湖":"06:41","西武球場前":"06:40"},"seibu-kokubunji":{"国分寺":"06:17","東村山":"06:33"},"seibu-tamako":{"国分寺":"06:17","多摩湖":"06:41"},"seibu-haijima":{"小平":"06:38","拝島":"06:47"},"tamamono":{"上北台":"06:53","多摩センター":"07:04"},"tobu-kameido":{"曳舟":"05:41","亀戸":"06:01"},"tobu-daishi":{"西新井":"05:22","大師前":"05:30"},"tobu-koizumi":{"館林":"06:42","太田":"07:14"},"tobu-kiryu":{"太田":"07:14","赤城":"08:10"},"tobu-utsunomiya":{"新栃木":"06:39","東武宇都宮":"07:16"},"tobu-kinugawa":{"下今市":"07:32","新藤原":"08:09"},"yagan":{"新藤原":"08:09","会津高原尾瀬口":"08:45"},"tobu-ogose":{"坂戸":"06:40","越生":"07:05"},"new-shuttle":{"大宮":"06:05","内宿":"06:44"},"keisei-kanamachi":{"京成高砂":"06:04","京成金町":"06:04"},"hokuso":{"京成高砂":"06:04","印旛日本医大":"06:38"},"sky-access":{"印旛日本医大":"06:38","成田空港":"07:04"},"keisei-oshiage":{"押上":"05:45","青砥":"06:02"},"keisei-chiba":{"京成津田沼":"06:36","千葉中央":"07:00"},"keisei-chihara":{"千葉中央":"07:00","ちはら台":"07:27"},"tonarita":{"京成成田":"07:00","東成田":"07:39"},"shibayama":{"東成田":"07:39","芝山千代田":"07:19"},"chiba-mono1":{"千葉みなと":"06:50","県庁前":"07:01"},"chiba-mono2":{"千葉":"06:37","千城台":"07:14"},"yukari":{"ユーカリが丘":"06:54","ユーカリが丘（一周）":"06:54"},"isumi":{"大原":"08:19","上総中野":"11:39"},"ryutetsu":{"馬橋":"05:57","流山":"06:38"},"choshi":{"銚子":"08:52","外川":"09:25"},"ryugasaki":{"佐貫（龍ケ崎市）":"06:41","竜ヶ崎":"06:54"},"hitachinaka":{"勝田":"07:50","阿字ヶ浦":"08:37"},"utsunomiya-lrt":{"宇都宮駅東口":"07:34","芳賀・高根沢工業団地":"08:22"},"joshin":{"高崎":"07:30","下仁田":"09:23"},"jomo":{"中央前橋":"08:11","西桐生":"07:39"}}; // 草加の始発で各端駅に着く時刻（2026/12/12土・Yahoo!乗換案内、新幹線なし）
 LINES.forEach(l=>{ if(ARR[l.id]) l.arr=ARR[l.id]; });
 
-const CATS = [{"id":"long","label":"がっつり"},{"id":"half","label":"半日"},{"id":"light","label":"軽め"},{"id":"stay","label":"泊まり必要"},{"id":"done","label":"✓ 踏破済み"}];
+const CATS = [{"id":"day","label":"日帰りOK"},{"id":"stay","label":"泊まり必要"},{"id":"done","label":"✓ 踏破済み"}];
 const DONE_LIST_ID = "__done";
 /* このページに駅データがない、歩き終えた路線（営業キロは目安） */
 const EXTRA_DONE = [
@@ -223,10 +229,15 @@ const EXTRA_DONE = [
 /* 初期値：前は非表示にしていた路線＝踏破済み。値は踏破日（空文字は日付未記録） */
 const DONE_SEED = {"yurikamome":"2026-11-23"};
 const STAY_LINES = new Set(["agatsuma","chichibu","chuo-kaisoku","chuo-sobu-kaisoku","hachiko","izukyu","joban","joetsu","josotetsu","kashima-rinkai","keikyu-main","keisei-main","kominato","mito-line","moka","musashino","narita","nikko","odakyu-odawara","ryomo","seibu-ikebukuro","seibu-shinjuku","shinetsu-naoetsu","sobu-honsen","sotobo","suigun","takasaki","tobu-isesaki","tobu-nikko","tobu-noda","tobu-tojo","tx","uchibo","watarase"]);
-/* 日帰り路線は、初期設定で1日で歩いた場合の予想時間（休憩込み）で分ける：軽め3.5時間未満／半日6.5時間未満／がっつり6.5時間以上 */
+/* 小分け：初期設定で1日で歩いた場合の予想時間（休憩込み）で分ける
+   日帰り：軽め3.5時間未満／半日6.5時間未満／がっつり6.5時間以上
+   泊まり：弱20時間未満（1泊で1日）／中30時間未満（2日くらい）／強30時間以上（3日以上） */
 function dayHours(l){ const d=defaults(l); d.nd=d.nd.map(()=>false); const c=compute(l,d); return (c[c.length-1].dep - t2m(d.start))/60; }
-LINES.forEach(l=>{ if(STAY_LINES.has(l.id)) l.cat0="stay"; else { const h=dayHours(l); l.hrs=h; l.cat0 = h<3.5 ? "light" : h<6.5 ? "half" : "long"; } if(l.hidden) DONE_SEED[l.id]=""; delete l.hidden; });
-const DAY_CATS=["long","half","light"];
+const SUBS = {day:[{id:"long",label:"がっつり"},{id:"half",label:"半日"},{id:"light",label:"軽め"}], stay:[{id:"strong",label:"強"},{id:"mid",label:"中"},{id:"weak",label:"弱"}]};
+LINES.forEach(l=>{ const h=dayHours(l); l.hrs=h;
+  if(STAY_LINES.has(l.id)){ l.cat0="stay"; l.sub = h<20 ? "weak" : h<30 ? "mid" : "strong"; }
+  else { l.cat0="day"; l.sub = h<3.5 ? "light" : h<6.5 ? "half" : "long"; }
+  if(l.hidden) DONE_SEED[l.id]=""; delete l.hidden; });
 function todoCount(){ return VISIBLE.filter(x=>{ const c=catOf(x); return c!=="done"; }).length; }
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
@@ -241,8 +252,8 @@ let DONE = (function(){
 })();
 function isDone(l){ const v=DONE.map[l.id]; return v!==undefined && v!==null && v!==false; }
 function catOf(l){ return isDone(l) ? "done" : l.cat0; }
-function sortedCat(catId){
-  const a=VISIBLE.filter(x=>catOf(x)===catId);
+function sortedCat(catId,sub){
+  const a=VISIBLE.filter(x=>catOf(x)===catId && (!sub || x.sub===sub));
   if(catId==="done") return a.sort((x,y)=>String(DONE.map[y.id]||"").localeCompare(String(DONE.map[x.id]||"")));
   return a.sort((a,b)=>(b.official||0)-(a.official||0));
 }
@@ -253,10 +264,18 @@ function saveDone(){
 }
 function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 function fdate(d){ if(!d) return "日付未記録"; const p=d.split("-"); return p[0]+"/"+(+p[1])+"/"+(+p[2]); }
-function curCat(){ if(cur===DONE_LIST_ID) return "done"; const l=LINES.find(x=>x.id===cur); return l? catOf(l) : "long"; }
+function curCat(){ if(cur===DONE_LIST_ID) return "done"; const l=LINES.find(x=>x.id===cur); return l? catOf(l) : "day"; }
 function tabsHtml(cat){
   let h = cat==="done" ? `<button class="tab" role="tab" data-id="${DONE_LIST_ID}" aria-selected="${cur===DONE_LIST_ID}" style="--c:var(--ok)"><i></i>一覧</button>` : "";
-  return h + sortedCat(cat).map(x=>`<button class="tab${cat==="done"?" donetab":""}" role="tab" data-id="${x.id}" aria-selected="${x.id===cur}" style="--c:${x.color}">${cat==="done"?'<span class="ck">✓</span>':"<i></i>"}${x.short}</button>`).join("");
+  const sub = cat==="done" ? null : curSub();
+  return h + sortedCat(cat,sub).map(x=>`<button class="tab${cat==="done"?" donetab":""}" role="tab" data-id="${x.id}" aria-selected="${x.id===cur}" style="--c:${x.color}">${cat==="done"?'<span class="ck">✓</span>':"<i></i>"}${x.short}</button>`).join("");
+}
+function curSub(){ const l=LINES.find(x=>x.id===cur); return l && !isDone(l) ? l.sub : null; }
+function subsHtml(){
+  const cc=curCat(); if(cc==="done" || !SUBS[cc]) return "";
+  const cs=curSub();
+  return SUBS[cc].filter(sb=>sortedCat(cc,sb.id).length).map(sb=>
+    `<button class="subtab" role="tab" data-sub="${sb.id}" aria-selected="${sb.id===cs}">${sb.label}<small>${sortedCat(cc,sb.id).length}</small></button>`).join("");
 }
 function catsHtml(){
   const cc=curCat();
@@ -265,7 +284,7 @@ function catsHtml(){
 }
 const states = {};
 let cur = (location.hash||"").replace("#","") || lsGet("tw1:cur");
-if(cur!==DONE_LIST_ID && !VISIBLE.some(l=>l.id===cur)) cur = (DAY_CATS.map(c=>sortedCat(c)[0]).find(Boolean)||VISIBLE[0]).id;
+if(cur!==DONE_LIST_ID && !VISIBLE.some(l=>l.id===cur)) cur = sortedCat("day")[0].id;
 let openIdx = null;
 let resetArmed = false;
 let revArmed = false;
@@ -529,7 +548,7 @@ function gpsFrac(l,L){
 function renderDoneList(){
   document.documentElement.style.setProperty("--acc", "#15803D");
   document.getElementById("cattabs").innerHTML = catsHtml();
-  document.getElementById("tabs").innerHTML = tabsHtml("done");
+  document.getElementById("subtabs").innerHTML = subsHtml(); document.getElementById("tabs").innerHTML = tabsHtml("done");
   try{ gpsStop(); }catch(e){}
   const items = sortedCat("done").map(l=>{
     const s=getState(l), n=l.rows.length;
@@ -569,7 +588,7 @@ function renderInner(){
   // tabs
   const catEl = document.getElementById("cattabs");
   catEl.innerHTML = catsHtml();
-  document.getElementById("tabs").innerHTML = tabsHtml(catOf(l));
+  document.getElementById("subtabs").innerHTML = subsHtml(); document.getElementById("tabs").innerHTML = tabsHtml(catOf(l));
 
   // progress
   let lastDone=-1; s.act.forEach((a,i)=>{ if(a) lastDone=i; });
@@ -702,7 +721,7 @@ function render(){
       const l0 = LINES.find(x=>x.id===cur);
       document.documentElement.style.setProperty("--acc", l0? l0.color : "#15803D");
       document.getElementById("cattabs").innerHTML = catsHtml();
-      document.getElementById("tabs").innerHTML = tabsHtml(curCat());
+      document.getElementById("subtabs").innerHTML = subsHtml(); document.getElementById("tabs").innerHTML = tabsHtml(curCat());
       document.getElementById("progL").textContent="";
       document.getElementById("progR").textContent="";
       document.getElementById("progG").textContent="";
@@ -740,6 +759,12 @@ document.addEventListener("click", e=>{
       const first = catId==="done" ? {id:DONE_LIST_ID} : sortedCat(catId)[0];
       if(first){ cur=first.id; userSwitched=true; saveCur(); openIdx=null; resetArmed=false; revArmed=false; render(); window.scrollTo(0,0); }
     }
+    return;
+  }
+  const subtab = e.target.closest(".subtab");
+  if(subtab){
+    const first = sortedCat(curCat(), subtab.dataset.sub)[0];
+    if(first && first.id!==cur){ cur=first.id; userSwitched=true; saveCur(); openIdx=null; resetArmed=false; revArmed=false; render(); window.scrollTo(0,0); }
     return;
   }
   const tab = e.target.closest(".tab");
