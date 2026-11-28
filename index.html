@@ -357,8 +357,15 @@ function cloudSave(id){
       .catch(()=>{ syncErr=true; paintSync(); });
   },700);
 }
+function autoDone(l,s){
+  if(isDone(l) || DONE.map[l.id]===false || !s.act.length || !s.act.every(Boolean)) return;
+  DONE.map[l.id]=todayStr(); saveDone();
+  try{ gpsStop(); }catch(e){}
+  setTimeout(()=>{ try{ render(); window.scrollTo(0,0); toast("🎉 "+l.name+" を踏破！「✓ 踏破済み」に移しました"); }catch(e){} },0);
+}
 function save(l){
   const s=states[l.id]; s.t=Date.now();
+  try{ autoDone(l,s); }catch(e){}
   lsSet("tw1:"+l.id, JSON.stringify(s));
   try{ cloudSave(l.id); }catch(e){}
 }
@@ -538,7 +545,7 @@ function renderDoneList(){
   const row = x=>`<li class="${x.id?"go":""}" ${x.id?`data-act="goto" data-id="${x.id}"`:""}><span class="sw" style="--c:${x.color}">✓</span><span class="tx"><b>${x.name}</b><small>${fdate(x.date)}${x.sub?" ・ "+x.sub:""}</small></span><span class="km">${(+x.km).toFixed(1)}km</span></li>`;
   html += `<ul class="dlist">${items.map(row).join("")}</ul>`;
   html += `<section class="notes"><h2>踏破記録について</h2><ul>
-    <li>路線を開いて「この路線を踏破にする」を押すと、ここに移ります。全駅チェックすると自動でボタンが出ます。</li>
+    <li>全駅チェックすると、自動でここに移ります。途中までの路線も「この路線を踏破にする」で移せます。</li>
     <li>踏破した路線も消えずに残るので、タップすると当日の到着記録やメモを見返せます。</li>
     <li>東京メトロ・浅草線・山手線・大江戸線はこのページに駅データがないので、まとめて載せています。キロ数は営業キロの目安です。</li>
     <li>日付未記録の路線は、路線を開いて踏破日を入れられます。</li></ul></section>`;
