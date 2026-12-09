@@ -33,16 +33,17 @@ button{cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:0 12px}
 
 /* sticky header */
-.top{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top);
+.top{background:var(--bg);padding-top:env(safe-area-inset-top)}
+.progwrap{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:env(safe-area-inset-top);
      border-bottom:1px solid var(--line)}
-.cattabs{display:flex;gap:6px;overflow-x:auto;padding:9px 12px 6px;scrollbar-width:none;max-width:560px;margin:0 auto}
+.cattabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 6px;scrollbar-width:none;max-width:560px;margin:0 auto}
 .cattabs::-webkit-scrollbar{display:none}
-.cattab{flex:0 0 auto;min-height:30px;padding:0 12px;border-radius:14px;border:0;
-     background:var(--tint);font-weight:700;font-size:12.5px;color:var(--sub)}
+.cattab{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:18px;border:0;
+     background:var(--tint);font-weight:700;font-size:13.5px;color:var(--sub)}
 .cattab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
-.subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 2px;scrollbar-width:none;max-width:560px;margin:0 auto}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 2px;scroll-padding:0 12px;scrollbar-width:none;max-width:560px;margin:0 auto}
 .subtabs:empty{display:none}
-.subtab{flex:0 0 auto;min-height:28px;padding:0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700}
+.subtab{flex:0 0 auto;min-height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700}
 .subtab small{margin-left:5px;font-weight:400;opacity:.6}
 .subtab[aria-selected="true"]{border-color:var(--ink)}
 .tabs{display:flex;gap:4px;overflow-x:auto;padding:6px 12px 8px;scrollbar-width:none;max-width:560px;margin:0 auto}
@@ -51,11 +52,12 @@ button{cursor:pointer}
      background:var(--surface);font-weight:600;font-size:14px;color:var(--sub);display:flex;align-items:center;gap:5px}
 .tab i{width:10px;height:10px;border-radius:50%;background:var(--c);display:inline-block}
 .tab[aria-selected="true"]{border-color:var(--c);color:var(--ink);background:var(--surface);box-shadow:inset 0 -3px 0 var(--c)}
-.prog{max-width:560px;margin:0 auto;padding:0 12px 10px}
+.prog{max-width:560px;margin:0 auto;padding:8px 12px 8px}
 .prog-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--sub)}
 .prog-row b{color:var(--ink);font-size:14px}
-.goalrow{margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--tint);font-size:13.5px;color:var(--sub)}
+.goalrow{margin-top:4px;padding:5px 10px;border-radius:8px;background:var(--tint);font-size:13.5px;color:var(--sub)}
 .goalrow b{font-size:18px;color:var(--ink);margin:0 2px}
+.goalrow .nw{white-space:nowrap}
 .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
 .bar>span{display:block;height:100%;background:var(--acc);width:0;transition:width .25s}
 
@@ -68,13 +70,14 @@ h1{font-size:20px;line-height:1.3;margin:16px 0 2px}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .sum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center;box-shadow:var(--shadow)}
 .sum b{display:block;font-size:19px;line-height:1.2}
-.sum span{font-size:11.5px;color:var(--sub)}
+.sum span{font-size:12.5px;color:var(--sub)}
+@media (max-width:374px){.sum div{padding:8px 3px}.sum span{font-size:11.5px;letter-spacing:-.03em}}
 .dst{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}
 .dst button{width:40px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;font-weight:700;line-height:1;padding:0}
 .dst button:disabled{opacity:.35;cursor:default}
 .pace{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--tint);border-left:5px solid var(--acc);font-size:14px}
 .pace span{font-size:12px;color:var(--sub)}
-.at small{display:block;text-align:right;font-size:11px;font-weight:400;color:var(--sub)}
+.at small{display:block;text-align:right;font-size:12px;font-weight:400;color:var(--sub)}
 .days{margin:0 0 10px;padding:0;list-style:none;font-size:13px;color:var(--sub)}
 .days li{padding:4px 0;border-top:1px solid var(--line)}
 .days li:first-child{border-top:0}
@@ -111,7 +114,7 @@ details.set[open]>summary::after{content:"閉じる"}
 .head{width:100%;background:none;border:0;text-align:left;padding:10px 12px 10px;display:block}
 .line1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .nm{font-size:18px;font-weight:700;line-height:1.3}
-.cd{font-size:11.5px;color:var(--sub);font-weight:400;margin-left:6px}
+.cd{font-size:12px;color:var(--sub);font-weight:400;margin-left:6px}
 .at{font-size:20px;font-weight:700;white-space:nowrap}
 .line2{display:flex;justify-content:space-between;gap:8px;color:var(--sub);font-size:13px;margin-top:2px}
 .line2 span:last-child{white-space:nowrap}
@@ -146,6 +149,19 @@ details.set[open]>summary::after{content:"閉じる"}
 button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){.bar>span{transition:none}}
 @media (min-width:600px){.fab{right:calc(50% - 280px)}}
+@media (max-width:374px){
+  .wrap{padding:0 8px}
+  h1{font-size:18px}
+  .nm{font-size:16.5px}
+  .at,.real{font-size:18px}
+  .sum{gap:6px}.sum b{font-size:17px}
+  .st{grid-template-columns:40px 1fr}
+  .st::before{left:18px}
+  .dot{width:40px}
+  .head{padding:9px 10px}
+  .goalrow b{font-size:16px}
+  .setgrid{grid-template-columns:1fr 1fr}
+}
 /* 踏破 */
 .cattab.donecat[aria-selected="true"]{background:var(--ok);color:#fff}
 .tab.donetab{opacity:.8}
@@ -153,7 +169,7 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .dsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
 .dsum div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
 .dsum b{display:block;font-size:20px;line-height:1.2;color:var(--ok)}
-.dsum span{font-size:11.5px;color:var(--sub)}
+.dsum span{font-size:12.5px;color:var(--sub)}
 .dlist{list-style:none;margin:0 0 12px;padding:0}
 .dlist li{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:10px 12px;box-shadow:var(--shadow)}
 .dlist li.go{cursor:pointer}
@@ -187,6 +203,8 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
   <div class="cattabs" id="cattabs" role="tablist"></div>
   <div class="subtabs" id="subtabs" role="tablist"></div>
   <div class="tabs" id="tabs" role="tablist"></div>
+</div>
+<div class="progwrap">
   <div class="prog">
     <div class="prog-row"><span id="progL"></span><span id="progR"></span></div>
     <div class="goalrow" id="progG"></div>
@@ -573,6 +591,7 @@ function renderDoneList(){
     <li>東京メトロ・浅草線・山手線・大江戸線はこのページに駅データがないので、まとめて載せています。キロ数は営業キロの目安です。</li>
     <li>日付未記録の路線は、路線を開いて踏破日を入れられます。</li></ul></section>`;
   document.getElementById("main").innerHTML = "<div class=\"wrap-in\">"+html+"</div>";
+  showSelTabs();
   const nf=document.getElementById("fab"); if(nf) nf.style.display="none";
   const g=document.getElementById("gpsRow"); if(g){ g.className="gpsrow"; g.textContent=""; }
 }
@@ -604,7 +623,7 @@ function renderInner(){
     const rem=Math.max(0,totalW-walked);
     const kind = FC.out[n-1].adj ? "予測" : "予定";
     lastGoalText = `終点 ${gName} は ${fm(gT)} 着の${kind}`;
-    if(gEl) gEl.innerHTML = `終点 ${gName} <b>${fm(gT)}</b> 着（${kind}）　残り${rem.toFixed(1)}km`;
+    if(gEl) gEl.innerHTML = `<span class="nw">終点 ${gName}</span> <span class="nw"><b>${fm(gT)}</b> 着（${kind}）</span>　<span class="nw">残り${rem.toFixed(1)}km</span>`;
   }
 
   const days = c[n-1].day;
@@ -712,7 +731,7 @@ function renderInner(){
     <li>チェック・時刻・メモ・設定は自動で保存されます。</li></ul></section>`;
 
   document.getElementById("main").innerHTML = "<div class=\"wrap-in\">"+html+"</div>";
-  updateFab();
+  showSelTabs(); updateFab();
   gpsSync(); gpsPaint();
 }
 function render(){
@@ -735,12 +754,20 @@ function render(){
     if(m) m.innerHTML='<div class="notes"><h2>表示でエラーが出ました</h2><p>'+String(err && err.message || err).replace(/</g,"&lt;")+'</p><p>ページを開き直してください。記録は保存されています。</p></div>';
   }
 }
+function headH(){ const h=document.querySelector(".progwrap"); return h ? h.getBoundingClientRect().height : 0; }
+function showSelTabs(){
+  document.querySelectorAll('.cattabs,.subtabs,.tabs').forEach(row=>{
+    const t=row.querySelector('[aria-selected="true"]'); if(!t) return;
+    const l=t.offsetLeft-row.offsetLeft, r=l+t.offsetWidth;
+    if(l<row.scrollLeft+12 || r>row.scrollLeft+row.clientWidth-12) row.scrollLeft=Math.max(0,l-12);
+  });
+}
 function updateFab(){
   const nf=document.getElementById("fab"); if(!nf) return;
   const el=document.querySelector(".st.next");
   if(!el){ nf.style.display="none"; return; }
   const r=el.getBoundingClientRect();
-  const visible = r.bottom>190 && r.top<window.innerHeight-20;
+  const visible = r.bottom>headH()+20 && r.top<window.innerHeight-20;
   nf.style.display = visible ? "none" : "";
 }
 window.addEventListener("scroll",()=>updateFab(),{passive:true});
@@ -773,7 +800,7 @@ document.addEventListener("click", e=>{
     const l=LINES.find(x=>x.id===cur), s=getState(l);
     const i=s.act.findIndex(a=>!a);
     const el=document.getElementById("st"+i);
-    if(el){ const top=el.getBoundingClientRect().top+window.scrollY-170; window.scrollTo({top,behavior:"smooth"}); }
+    if(el){ const top=el.getBoundingClientRect().top+window.scrollY-headH()-8; window.scrollTo({top,behavior:"smooth"}); }
     return;
   }
   if(e.target.id==="btnRev"){
