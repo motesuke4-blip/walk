@@ -241,6 +241,16 @@ button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-vi
 .ptips li{margin:3px 0}
 .plink{display:block;width:100%;text-align:left;margin:0 0 8px;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--acc);background:var(--surface);font-size:13.5px;color:var(--ink)}
 .plink small{display:block;color:var(--sub);font-size:12px}
+.ptm input[type=time]{min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);padding:0 6px;font-size:16px;font-weight:700}
+.ptm input.chg{border-color:var(--acc);color:var(--acc)}
+.ptm li{gap:4px 6px}
+.ptm .gl{font-size:15px}
+.ptm .gl.chg b{color:var(--acc)}
+.ptm .sub{flex-basis:100%;font-size:11.5px;color:var(--sub);padding-left:3.4em}
+.prst{margin-top:6px;min-height:34px;padding:0 12px;border-radius:17px;border:1.5px solid var(--line);background:transparent;color:var(--sub);font-size:12.5px}
+.pspd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:13.5px}
+.pspd .step button{width:40px;height:40px}
+.pspd small{display:block;color:var(--sub);font-size:11.5px}
 .pfold>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:15px;color:var(--sub)}
 .pfold>summary::-webkit-details-marker{display:none}
 </style>
@@ -319,22 +329,42 @@ function planDay(p,d,i,n){
   const tl=d.segs.map(x=> x.t==="seg"
     ? `<li style="--c:${pEsc(x.color)}"><button type="button" data-act="goto" data-id="${pEsc(x.id)}" data-from="${p.id}" style="--c:${pEsc(x.color)}"><b>${pEsc(x.name)}</b></button>　${pEsc(x.from)}→${pEsc(x.to)}<span class="k">${x.km}km</span>${pLineDone(x.id)?'<span class="ok">✓踏破</span>':""}</li>`
     : `<li class="x">${x.t==="walk"?"徒歩：":"電車："}${pEsc(x.c)}</li>`).join("");
-  const sk = d.soka&&d.soka.dep ? `${pEsc(d.soka.dep)}発 → ${pEsc(d.soka.st)} ${pEsc(d.soka.arr)}着${d.soka.via?`<br><small>${pEsc(d.soka.via)}</small>`:""}` : d.soka&&d.soka.pre ? "前の日に移動（前泊）" : "なし（宿から出発）";
+  const sk = d.soka&&d.soka.dep ? `${pEsc(d.soka.dep)}発 → ${pEsc(d.soka.st)} ${pEsc(d.soka.arr)}着（始発）${d.soka.via?`<br><small>${pEsc(d.soka.via)}</small>`:""}` : d.soka&&d.soka.pre ? "前の日に移動（前泊）" : "なし（宿から出発）";
   return `<div class="pdy">${n>1?`<h3>${i+1}日目<small>${d.km}km・約${pHr(d.hrs)}</small></h3>`:""}
     <p class="pp"><b>草加発</b>${sk}</p>
     <p class="pp"><b>スタート</b>${pEsc(d.start)}</p>
     <ul class="ptl">${tl}</ul>
     <p class="pp"><b>ゴール</b>${pEsc(d.goal)}</p>
-    <p class="pp"><b>歩く時間</b>${d.s0==null?"出発時刻しだい（約"+pHr(d.hrs)+"）":fm(d.s0)+" 歩き始め → <b>"+fm(d.s1)+" ゴール</b>"}</p>
+    <p class="pp"><b>歩く時間</b>${(()=>{ const t=planDayT(p,d,i); return fm(t.s0)+" 歩き始め → <b>"+fm(t.s1)+" ゴール</b>"+(t.chg?"（出発を変えた時刻）":""); })()}</p>
     ${d.stay?`<div class="pstay"><b>泊まり：${pEsc(d.stay)}</b>${d.ht?planHotel(d.ht):""}</div>`:(d.ht?`<div class="pstay">${planHotel(d.ht)}</div>`:"")}</div>`;
+}
+/* 出発時刻・速さを自分で変えたときの時刻（草加発を遅らせた分だけ全体をずらし、速さで歩く時間を計算し直す） */
+let PLAN_DEP = (()=>{ try{ return JSON.parse(lsGet("tw1:planDep"))||{}; }catch(e){ return {}; } })();
+let PLAN_SPD = +lsGet("tw1:planSpd") || 3.7; if(!(PLAN_SPD>=2 && PLAN_SPD<=7)) PLAN_SPD=3.7;
+function savePlanDep(){ lsSet("tw1:planDep", JSON.stringify(PLAN_DEP)); }
+function pM(s){ const a=String(s).split(":"); return (+a[0])*60+(+a[1]); }
+function pHHMM(m){ m=((Math.round(m)%1440)+1440)%1440; return pad(Math.floor(m/60))+":"+pad(m%60); }
+function planBase(d){ return d.soka&&d.soka.dep ? pM(d.soka.dep) : d.s0; }
+function planDayT(p,d,i){
+  const base=planBase(d), o=PLAN_DEP[p.id]&&PLAN_DEP[p.id][i];
+  let dep = o!=null ? pM(o) : base;
+  if(o!=null && dep < base-180) dep+=1440;   // 0時台などは翌日扱い
+  const shift = dep-base;
+  const brk = d.hrs*60 - d.walk/3.7*60;
+  const dur = d.walk/PLAN_SPD*60 + Math.max(0,brk);
+  const s0 = d.s0+shift;
+  return {dep, s0, s1:s0+dur, dur, chg: o!=null, arr: d.soka&&d.soka.arr ? pM(d.soka.arr)+shift : null};
 }
 function planTimes(p){
   const n=p.days.length;
+  const any = PLAN_DEP[p.id] && Object.keys(PLAN_DEP[p.id]).length;
   return `<ul class="ptm">${p.days.map((d,i)=>{
-    const from=d.soka&&d.soka.dep?`草加 ${pEsc(d.soka.dep)}発`:d.soka&&d.soka.pre?`前泊・${fm(d.s0)}歩き始め`:`宿 ${fm(d.s0)}発`;
-    const to=d.s1==null?`ゴールは出発しだい（約${pHr(d.hrs)}）`:`ゴール <b>${fm(d.s1)}</b>`;
-    return `<li>${n>1?`<i>${i+1}日目</i>`:""}<span>${from}</span><span>→</span><span>${to}</span></li>`;
-  }).join("")}</ul>`;
+    const t=planDayT(p,d,i);
+    const lab = d.soka&&d.soka.dep ? "草加" : d.soka&&d.soka.pre ? "前泊・歩き始め" : "宿";
+    const inp = `<input type="time" class="${t.chg?"chg":""}" data-pdep="${p.id}" data-di="${i}" value="${pHHMM(t.dep)}" aria-label="${n>1?(i+1)+"日目の":""}出発時刻">`;
+    const sub = d.soka&&d.soka.dep ? `${pEsc(d.soka.st)} ${fm(t.arr)}着 → ${fm(t.s0)} 歩き始め・約${pHr(t.dur/60)}` : `約${pHr(t.dur/60)}`;
+    return `<li>${n>1?`<i>${i+1}日目</i>`:""}<span>${lab}</span>${inp}<span>${d.soka&&d.soka.pre?"":"発"}</span><span>→</span><span class="gl${t.chg||PLAN_SPD!==3.7?" chg":""}">ゴール <b>${fm(t.s1)}</b></span><span class="sub">${sub}</span></li>`;
+  }).join("")}</ul>${any?`<button class="prst" type="button" data-act="pdepReset" data-p="${p.id}">始発の時刻に戻す</button>`:""}`;
 }
 function planCard(p){
   const st=planStat(p), n=p.days.length;
@@ -365,6 +395,7 @@ function renderPlans(){
   const g=document.getElementById("gpsRow"); if(g){ g.className="gpsrow"; g.textContent=""; }
   let html = `<h1>全駅ウォーキング攻略</h1><p class="route">まだの路線を、1本ずつ始点から終点まで通して歩けるプランにまとめています。路線名をタップすると、その路線の駅ごとの表が開きます。</p>
   <div class="psum"><div><b>${nd}/${PLANS.length}</b><span>済んだプラン</span></div><div><b>${kmLeft.toLocaleString()}</b><span>残りの距離（km）</span></div><div><b>${daysLeft}</b><span>残りの日数</span></div></div>
+  <div class="pspd"><span>歩く速さ <b>${PLAN_SPD.toFixed(1)} km/h</b><small>ゴールの時刻はこの速さで計算します（表の元の値は3.7）</small></span><span class="step"><button type="button" data-act="pspd" data-d="-0.1" aria-label="遅くする">−</button><button type="button" data-act="pspd" data-d="0.1" aria-label="速くする">＋</button></span></div>
   <div class="ptrack">${PLANS.map(p=>`<i class="${planStat(p).all?"on":""}" style="flex:${p.km} 0 0;background:${pEsc(p.lines[0].color)}"></i>`).join("")}</div>`;
   let any=false;
   for(const gk of ["day","long","trip"]){
@@ -379,7 +410,8 @@ function renderPlans(){
   html += `<section class="notes"><h2>攻略の見かた</h2><ul>
     <li>プランに入っている路線を全部踏破すると、そのプランは自動で「済」になります。路線の踏破は、駅ごとの表で全駅チェックするか「この路線を踏破にする」で付きます。</li>
     <li>ルール：①1本の路線は始点から終点まで、途中で別の路線をはさまずに歩く ②1日で歩けない路線は、連続した日に続きから歩く ③路線と路線のあいだの移動は電車でOK。</li>
-    <li>「草加発」はYahoo!乗換案内で12/12（土）の草加駅の始発から調べた、いちばん早く着く時刻です（新幹線・有料特急なし。直江津・篠ノ井だけは新幹線）。遅く出た分だけゴールも遅くなります。</li>
+    <li>「草加発」の初めの時刻は、Yahoo!乗換案内で12/12（土）の草加駅の始発から調べた、いちばん早く着く時刻です（新幹線・有料特急なし。直江津・篠ノ井だけは新幹線）。</li>
+    <li>カードの出発時刻はタップして自由に変えられます。遅らせた分だけ、スタート駅に着く時刻・ゴールもずらして出します（電車の本数は見ていないので目安です）。変えた時刻はこの端末に保存されます。</li>
     <li>距離と時間は駅ごとの表と同じ計算（駅間距離×1.2、時速3.7km、各駅1分＋20kmごとに30分休憩）の控えめな見積もりです。</li>
     <li>北総線はスカイアクセス線と同じ線路なので、スカイアクセス線のプランで一緒に踏破できます。上越線の土合〜土樽は歩ける道がないので電車です。</li>
     <li>泊まりの候補は12/6時点の情報です。料金は日によって変わるので予約のときに確認してください。宿の名前をタップするとGoogleマップが開きます。</li></ul></section>`;
@@ -981,6 +1013,8 @@ document.addEventListener("click", e=>{
   }
   const b = e.target.closest("[data-act]");
   if(!b) return;
+  if(b.dataset.act==="pspd"){ PLAN_SPD=Math.round(Math.max(2,Math.min(7,PLAN_SPD+(+b.dataset.d)))*10)/10; lsSet("tw1:planSpd",String(PLAN_SPD)); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(b.dataset.act==="pdepReset"){ delete PLAN_DEP[b.dataset.p]; savePlanDep(); planRefresh(b.dataset.p); return; }
   if(b.dataset.act==="toplan"){ planFocus=b.dataset.p; planOpen.add(b.dataset.p); cur=PLAN_ID; userSwitched=true; saveCur(); openIdx=null; render(); return; }
   if(b.dataset.act==="goto"){ if(b.dataset.from) lastPlan=b.dataset.from; cur=b.dataset.id; userSwitched=true; saveCur(); openIdx=null; render(); window.scrollTo(0,0); return; }
   if(isPseudo(cur)) return;
@@ -1010,7 +1044,18 @@ document.addEventListener("click", e=>{
   if(setOpen){ const d=document.querySelector("details.set"); if(d) d.open=true; }
 });
 
+function planRefresh(id){
+  const el=document.getElementById("pl-"+id), p=PLANS.find(x=>x.id===id); if(!el||!p) return;
+  const t=document.createElement("div"); t.innerHTML=planCard(p); el.replaceWith(t.firstElementChild);
+}
 document.addEventListener("change", e=>{
+  const pd=e.target.dataset && e.target.dataset.pdep;
+  if(pd){ const i=e.target.dataset.di, p=PLANS.find(x=>x.id===pd), v=e.target.value;
+    if(p){ PLAN_DEP[pd]=PLAN_DEP[pd]||{};
+      if(!v || pM(v)===planBase(p.days[i])%1440) delete PLAN_DEP[pd][i]; else PLAN_DEP[pd][i]=v;
+      if(!Object.keys(PLAN_DEP[pd]).length) delete PLAN_DEP[pd];
+      savePlanDep(); planRefresh(pd); }
+    return; }
   if(e.target.id==="inDoneDate"){ const l=LINES.find(x=>x.id===cur); if(l){ DONE.map[l.id]=e.target.value||""; saveDone(); render(); } return; }
   if(isPseudo(cur)) return;
   const l=LINES.find(x=>x.id===cur), s=getState(l), t=e.target;
